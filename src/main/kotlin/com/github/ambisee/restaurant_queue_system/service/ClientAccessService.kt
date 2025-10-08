@@ -64,7 +64,7 @@ class ClientAccessService(
         return reservation
     }
 
-    fun getReservation(inputData: ReservationInputData.Read): Reservation? {
+    fun getReservation(inputData: ReservationInputData.Read): Reservation {
         logger.info(this::class.java, "getReservation", "getReservation with id: ${inputData.id}")
         reservationInputValidator.validateObject(inputData)
 
@@ -78,7 +78,7 @@ class ClientAccessService(
         return reservation.get()
     }
 
-    fun getReservationEventEmitter(inputData: ReservationInputData.Read): SseEmitter? {
+    fun getReservationEventEmitter(inputData: ReservationInputData.Read): SseEmitter {
         logger.info(this::class.java, "getReservationEventEmitter", "id: ${inputData.id}")
         reservationInputValidator.validateObject(inputData)
 

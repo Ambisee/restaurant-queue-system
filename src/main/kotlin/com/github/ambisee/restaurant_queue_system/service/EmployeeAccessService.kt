@@ -77,7 +77,7 @@ class EmployeeAccessService(
         )
     }
 
-    fun callReservation(inputData: EmployeeAccessInputData.ReservationAndTable): Reservation? {
+    fun callReservation(inputData: EmployeeAccessInputData.ReservationAndTable): Reservation {
         logger.info(
             this::class.java,
             "callReservation",
@@ -148,7 +148,7 @@ class EmployeeAccessService(
 
     fun assignReservationToTable(
         inputData: EmployeeAccessInputData.ReservationAndTable
-    ): Reservation? {
+    ): Reservation {
         logger.info(
             this::class.java,
             "assignReservationToTable",
