@@ -1,7 +1,7 @@
 package com.github.ambisee.restaurant_queue_system.service
 
 import com.github.ambisee.restaurant_queue_system.entity.*
-import com.github.ambisee.restaurant_queue_system.exception.EmployeeAccessException
+import com.github.ambisee.restaurant_queue_system.exception.ServiceException
 import com.github.ambisee.restaurant_queue_system.repository.EventEmitterRepository
 import com.github.ambisee.restaurant_queue_system.repository.ReservationRepository
 import com.github.ambisee.restaurant_queue_system.repository.TableRepository
@@ -90,16 +90,16 @@ class EmployeeAccessService(
 
         val reservation = reservationRepository.findByIdOrNull(inputData.reservationId)
         if (reservation?.id == null) {
-            throw EmployeeAccessException.NoReservationFoundException(inputData.reservationId)
+            throw ServiceException.NoReservationFoundException(inputData.reservationId)
         } else if (!isReservationInQueue(reservation)) {
-            throw EmployeeAccessException.ReservationInactiveException(inputData.reservationId)
+            throw ServiceException.ReservationInactiveException(inputData.reservationId)
         }
 
         val table = tableRepository.findByIdOrNull(inputData.tableId)
         if (table == null) {
-            throw EmployeeAccessException.NoTableFoundException(inputData.tableId)
+            throw ServiceException.NoTableFoundException(inputData.tableId)
         } else if (!isTableFree(table)) {
-            throw EmployeeAccessException.TableUnavailableException(inputData.tableId)
+            throw ServiceException.TableUnavailableException(inputData.tableId)
         }
 
         val newTable = table.copy(status = Table.Status.AwaitCalled)
@@ -161,16 +161,16 @@ class EmployeeAccessService(
 
         val reservation = reservationRepository.findByIdOrNull(inputData.reservationId)
         if (reservation?.id == null) {
-            throw EmployeeAccessException.NoReservationFoundException(inputData.reservationId)
+            throw ServiceException.NoReservationFoundException(inputData.reservationId)
         } else if (reservation.status.type != ReservationStatus.Type.Calling) {
-            throw EmployeeAccessException.ReservationNotCalledException(inputData.reservationId)
+            throw ServiceException.ReservationNotCalledException(inputData.reservationId)
         }
 
         val table = tableRepository.findByIdOrNull(inputData.tableId)
         if (table?.id == null) {
-            throw EmployeeAccessException.NoTableFoundException(inputData.tableId)
+            throw ServiceException.NoTableFoundException(inputData.tableId)
         } else if (reservation.status.table?.id != table.id) {
-            throw EmployeeAccessException.MismatchReservationTableException(
+            throw ServiceException.MismatchReservationTableException(
                 inputData.reservationId,
                 inputData.tableId,
             )
@@ -206,19 +206,19 @@ class EmployeeAccessService(
 
         val reservation = reservationRepository.findByIdOrNull(inputData.id)
         if (reservation?.id == null) {
-            throw EmployeeAccessException.NoReservationFoundException(inputData.id)
+            throw ServiceException.NoReservationFoundException(inputData.id)
         }
 
         val table = reservation.status.table?.id?.let { tableRepository.findByIdOrNull(it) }
         if (table?.id == null) {
-            throw EmployeeAccessException.NoTableFoundException(reservation.status.table?.id)
+            throw ServiceException.NoTableFoundException(reservation.status.table?.id)
         }
 
         val isTableStateInvalid = (reservation.status.table.id != table.id) ||
                 (reservation.status.type != ReservationStatus.Type.Seated) ||
                 (table.status != Table.Status.Occupied)
         if (isTableStateInvalid) {
-            throw EmployeeAccessException.InvalidReservationTableStateException(reservation.id, table.id)
+            throw ServiceException.InvalidReservationTableStateException(reservation.id, table.id)
         }
 
         val newReservation =
@@ -247,7 +247,7 @@ class EmployeeAccessService(
 
         val table = tableRepository.findByIdOrNull(inputData.tableId)
         if (table?.id == null) {
-            throw EmployeeAccessException.NoTableFoundException(inputData.tableId)
+            throw ServiceException.NoTableFoundException(inputData.tableId)
         }
 
         val newTable = table.copy(status = Table.Status.valueOf(inputData.status))

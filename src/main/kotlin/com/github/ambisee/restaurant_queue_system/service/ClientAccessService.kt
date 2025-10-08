@@ -4,15 +4,16 @@ import com.github.ambisee.restaurant_queue_system.entity.Reservation
 import com.github.ambisee.restaurant_queue_system.entity.ReservationEvent
 import com.github.ambisee.restaurant_queue_system.entity.ReservationInputData
 import com.github.ambisee.restaurant_queue_system.entity.ReservationStatus
+import com.github.ambisee.restaurant_queue_system.entity.Table
+import com.github.ambisee.restaurant_queue_system.exception.ServiceException
 import com.github.ambisee.restaurant_queue_system.repository.EventEmitterRepository
 import com.github.ambisee.restaurant_queue_system.repository.ReservationRepository
-import com.github.ambisee.restaurant_queue_system.util.RestaurantQueueSystemApplicationLogger
 import com.github.ambisee.restaurant_queue_system.util.ReservationInputValidator
+import com.github.ambisee.restaurant_queue_system.util.RestaurantQueueSystemApplicationLogger
 import org.springframework.data.repository.findByIdOrNull
 import org.springframework.stereotype.Service
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter
 import java.sql.Timestamp
-import kotlin.jvm.optionals.getOrNull
 
 @Service
 class ClientAccessService(
@@ -67,8 +68,11 @@ class ClientAccessService(
         requireNotNull(inputData.id)
         val reservation = reservationRepository.findById(inputData.id)
 
-        if (reservation.isEmpty) return null
-        return reservation.getOrNull()
+        if (reservation.isEmpty) {
+            throw ServiceException.NoReservationFoundException(inputData.id)
+        }
+
+        return reservation.get()
     }
 
     fun getReservationEventEmitter(inputData: ReservationInputData.Read): SseEmitter? {
@@ -78,7 +82,9 @@ class ClientAccessService(
         requireNotNull(inputData.id)
 
         val reservation = reservationRepository.findByIdOrNull(inputData.id)
-        if (reservation?.id == null) return null
+        if (reservation?.id == null) {
+            throw ServiceException.NoReservationFoundException(inputData.id)
+        }
 
         val emitter = eventEmitterRepository.createEventEmitter(reservation.id)
         val position = reservationRepository.getPositionInQueue(reservation)

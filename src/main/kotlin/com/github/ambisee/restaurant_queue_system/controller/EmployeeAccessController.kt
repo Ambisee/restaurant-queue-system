@@ -2,7 +2,7 @@ package com.github.ambisee.restaurant_queue_system.controller
 
 import com.github.ambisee.restaurant_queue_system.entity.EmployeeAccessInputData
 import com.github.ambisee.restaurant_queue_system.entity.TableInputData
-import com.github.ambisee.restaurant_queue_system.exception.EmployeeAccessException
+import com.github.ambisee.restaurant_queue_system.exception.ServiceException
 import com.github.ambisee.restaurant_queue_system.service.EmployeeAccessService
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
@@ -58,8 +58,8 @@ class EmployeeAccessController(
         return ResponseEntity.ok().body(reservation)
     }
 
-    @ExceptionHandler(EmployeeAccessException::class)
-    fun handleEmployeeAccessException(e: EmployeeAccessException): ResponseEntity<*> {
+    @ExceptionHandler(ServiceException::class)
+    fun handleEmployeeAccessException(e: ServiceException): ResponseEntity<*> {
         return ResponseEntity.badRequest()
             .body(
                 mapOf(
