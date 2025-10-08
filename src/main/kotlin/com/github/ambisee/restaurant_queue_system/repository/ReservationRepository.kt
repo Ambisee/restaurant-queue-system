@@ -34,8 +34,10 @@ interface ReservationRepository : CrudRepository<Reservation, Long> {
         ON
             "RESERVATION_STATUS"."RESERVATION" = "RESERVATION"."ID"
         WHERE ( 
-            "CREATED_AT" < :#{#reservation.createdAt} OR
-            ("CREATED_AT" = :#{#reservation.createdAt} AND "ID" < :#{#reservation.id}) AND
+            (
+                "RESERVATION"."CREATED_AT" < :#{#reservation.createdAt} OR
+                ("RESERVATION"."CREATED_AT" = :#{#reservation.createdAt} AND "RESERVATION"."ID" < :#{#reservation.id})
+            ) AND
             "RESERVATION_STATUS"."TYPE" IN ('InQueue', 'FrontOfQueue')
         )
     """
