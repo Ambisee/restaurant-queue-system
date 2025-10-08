@@ -8,6 +8,8 @@ import com.github.ambisee.restaurant_queue_system.entity.Table
 import com.github.ambisee.restaurant_queue_system.exception.ServiceException
 import com.github.ambisee.restaurant_queue_system.repository.EventEmitterRepository
 import com.github.ambisee.restaurant_queue_system.repository.ReservationRepository
+import com.github.ambisee.restaurant_queue_system.repository.TableRepository
+import com.github.ambisee.restaurant_queue_system.util.DatabaseUtil
 import com.github.ambisee.restaurant_queue_system.util.ReservationInputValidator
 import com.github.ambisee.restaurant_queue_system.util.RestaurantQueueSystemApplicationLogger
 import org.springframework.data.repository.findByIdOrNull
@@ -20,6 +22,7 @@ class ClientAccessService(
     private val logger: RestaurantQueueSystemApplicationLogger,
     private val reservationInputValidator: ReservationInputValidator,
     private val reservationRepository: ReservationRepository,
+    private val tableRepository: TableRepository,
     private val eventEmitterRepository: EventEmitterRepository
 ) {
 
@@ -117,4 +120,61 @@ class ClientAccessService(
         return emitter
     }
 
+    fun cancelReservation(inputData: ReservationInputData.Read): Reservation {
+        logger.info(
+            this::class.java,
+            "cancelReservation",
+            "reservation id: ${inputData.id}"
+        )
+        reservationInputValidator.validateObject(inputData)
+
+        requireNotNull(inputData.id)
+
+        val reservation = reservationRepository.findByIdOrNull(inputData.id)
+        if (reservation?.id == null) {
+            throw ServiceException.NoReservationFoundException(id = inputData.id)
+        }
+
+        val isReservationCancellable = reservation.status.type in listOf(
+            ReservationStatus.Type.InQueue,
+            ReservationStatus.Type.FrontOfQueue,
+            ReservationStatus.Type.Calling
+        )
+
+        if (!isReservationCancellable) {
+            throw ServiceException.InvalidReservationCancellationException(inputData.id)
+        }
+
+        val cancelledReservation = DatabaseUtil.runInTransaction {
+            val reservedTable = reservation.status.table?.id?.let {
+                tableRepository.findByIdOrNull(it)
+            }
+
+            reservedTable
+                ?.copy(status = Table.Status.Free)
+                ?.let { newTable -> tableRepository.update(newTable) }
+
+            reservation
+                .run {
+                    copy(status = ReservationStatus(type = ReservationStatus.Type.Cancelled))
+                }
+                .let { newReservation ->
+                    reservationRepository.save<Reservation>(newReservation)
+                }
+        }
+
+        val event = ReservationEvent.Cancelled(reservation = reservation)
+        val emitter = eventEmitterRepository.getEventEmitter(reservation.id)
+
+        if (emitter != null) {
+            eventEmitterRepository.emitEvent(
+                emitter = emitter,
+                event = SseEmitter.event()
+                    .name(event.name)
+                    .data(event.toData())
+            )
+        }
+
+        return cancelledReservation
+    }
 }

@@ -24,7 +24,9 @@ sealed class ReservationEvent(val name: String) {
         override fun toData() = mapOf("reservation" to reservation)
     }
 
-    class Cancelled() : ReservationEvent("Cancelled")
+    class Cancelled(val reservation: Reservation) : ReservationEvent("Cancelled") {
+        override fun toData() = mapOf("reservation" to reservation)
+    }
 
     open fun toData(): Map<String, Any?> = mapOf()
 
