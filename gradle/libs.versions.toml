@@ -2,6 +2,7 @@
 mockito-kotlin-version = "5.4.0"
 spring-boot-version = "3.5.4"
 spring-dependency-management-version = "1.1.7"
+gradle-node-plugin-version = "7.1.0"
 
 [libraries]
 spring-boot-starter-data-jdbc = { group = "org.springframework.boot", name = "spring-boot-starter-data-jdbc" }
@@ -19,5 +20,6 @@ junit-platform-launcher = { group = "org.junit.platform", name = "junit-platform
 mockito-kotlin = { group = "org.mockito.kotlin", name = "mockito-kotlin", version.ref = "mockito-kotlin-version" }
 
 [plugins]
+gradle-node-plugin = { id = "com.github.node-gradle.node", version.ref = "gradle-node-plugin-version" }
 spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot-version" }
 spring-dependency-management = { id = "io.spring.dependency-management", version.ref = "spring-dependency-management-version" }

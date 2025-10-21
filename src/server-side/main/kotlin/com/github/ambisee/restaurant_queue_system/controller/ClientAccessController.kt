@@ -6,15 +6,14 @@ import com.github.ambisee.restaurant_queue_system.service.ClientAccessService
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
-import org.springframework.web.servlet.mvc.method.annotation.SseEmitter
 
 @RestController
-@RequestMapping("/reservation")
+@RequestMapping("/api/public")
 class ClientAccessController(
     private val clientAccessService: ClientAccessService,
 ) {
 
-    @PostMapping("")
+    @PostMapping("/reservation")
     fun createReservation(
         @ModelAttribute @RequestPart reservationInputData: ReservationInputData.Create
     ): ResponseEntity<*> {
@@ -31,16 +30,11 @@ class ClientAccessController(
             .body(reservation)
     }
 
-    @GetMapping("")
+    @GetMapping("/reservation")
     fun getReservation(
         @ModelAttribute @RequestPart inputData: ReservationInputData.Read
     ): ResponseEntity<*> {
         val reservation = clientAccessService.getReservation(inputData = inputData)
-        if (reservation == null) {
-            return ResponseEntity
-                .notFound()
-                .build<Reservation>()
-        }
 
         return ResponseEntity.ok()
             .headers { headers ->
@@ -49,17 +43,12 @@ class ClientAccessController(
             .body(reservation)
     }
 
-    @GetMapping("/stream")
+    @GetMapping("/reservation/stream")
     fun getReservationEventStream(
         @CookieValue("reservation-id") reservationId: Long
     ): ResponseEntity<*> {
         val inputData = ReservationInputData.Read(id = reservationId)
         val eventEmitter = clientAccessService.getReservationEventEmitter(inputData = inputData)
-        if (eventEmitter == null) {
-            return ResponseEntity
-                .notFound()
-                .build<SseEmitter>()
-        }
 
         return ResponseEntity.ok()
             .headers { headers ->

@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.*
 import java.text.SimpleDateFormat
 
 @RestController
-@RequestMapping
+@RequestMapping("/api/protected")
 class EmployeeAccessController(
     private val employeeAccessService: EmployeeAccessService
 ) {

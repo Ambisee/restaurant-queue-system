@@ -1,4 +1,8 @@
+import com.github.gradle.node.npm.task.NpmTask
+import com.github.gradle.node.task.NodeTask
+
 plugins {
+	alias(libs.plugins.gradle.node.plugin)
 	alias(libs.plugins.spring.boot)
 	alias(libs.plugins.spring.dependency.management)
 
@@ -50,6 +54,10 @@ allOpen {
 	annotation("jakarta.persistence.Entity")
 	annotation("jakarta.persistence.MappedSuperclass")
 	annotation("jakarta.persistence.Embeddable")
+}
+
+tasks.register<NpmTask>("npmDev") {
+	args.set(listOf("run", "dev"))
 }
 
 tasks.withType<Test> {
