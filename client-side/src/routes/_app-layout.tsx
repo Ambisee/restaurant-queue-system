@@ -18,7 +18,7 @@ function AppLayout() {
 
   return (
     <Dialog open={openDialog} onOpenChange={setOpenDialog}>
-      <div className="h-0 min-h-svh w-screen">
+      <div className="h-0 min-h-dvh w-screen">
         <div className="size-full px-4 flex flex-col justify-center items-center">
           <Outlet />
         </div>
