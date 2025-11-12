@@ -6,14 +6,12 @@ import {
   PencilIcon,
   XIcon,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { twMerge } from 'tailwind-merge';
 import type { Reservation } from '@/schema/Reservation';
-import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import {
-  Dialog,
   DialogClose,
   DialogContent,
   DialogDescription,
@@ -228,14 +226,15 @@ function NotificationBadge() {
   return (
     <Tooltip>
       <DialogTrigger asChild>
-        <TooltipTrigger onMouseEnter={(e) => e.preventDefault()} asChild>
+        <TooltipTrigger asChild>
           <Button
             disabled={!isNotificationsSupported}
             variant="outline"
             size="sm"
-            onClick={() =>
-              setDialogContent(<RequestNotificationRationaleDialog />)
-            }
+            onClick={() => {
+              if (Notification.permission === 'default')
+                setDialogContent(<RequestNotificationRationaleDialog />);
+            }}
           >
             <BellIcon />
             <NotificationIcon />
