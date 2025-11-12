@@ -130,7 +130,7 @@ code {
 
 @layer components {
   .card {
-    @apply aspect-3/4 h-full max-w-[90vw] max-h-[90svh] min-w-[360px] min-h-[480px];
+    @apply aspect-3/4 h-full max-w-[90vw] max-h-[90svh] min-w-[315px] min-h-[480px];
   }
 }
 
