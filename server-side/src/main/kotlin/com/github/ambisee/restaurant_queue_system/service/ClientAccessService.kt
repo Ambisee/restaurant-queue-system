@@ -1,10 +1,6 @@
 package com.github.ambisee.restaurant_queue_system.service
 
-import com.github.ambisee.restaurant_queue_system.entity.Reservation
-import com.github.ambisee.restaurant_queue_system.entity.ReservationEvent
-import com.github.ambisee.restaurant_queue_system.entity.ReservationInputData
-import com.github.ambisee.restaurant_queue_system.entity.ReservationStatus
-import com.github.ambisee.restaurant_queue_system.entity.Table
+import com.github.ambisee.restaurant_queue_system.entity.*
 import com.github.ambisee.restaurant_queue_system.exception.ServiceException
 import com.github.ambisee.restaurant_queue_system.repository.EventEmitterRepository
 import com.github.ambisee.restaurant_queue_system.repository.ReservationRepository
@@ -20,6 +16,7 @@ import java.sql.Timestamp
 @Service
 class ClientAccessService(
     private val logger: RestaurantQueueSystemApplicationLogger,
+    private val commonAccessService: CommonAccessService,
     private val reservationInputValidator: ReservationInputValidator,
     private val reservationRepository: ReservationRepository,
     private val tableRepository: TableRepository,
@@ -135,7 +132,8 @@ class ClientAccessService(
             throw ServiceException.NoReservationFoundException(id = inputData.id)
         }
 
-        val isReservationCancellable = reservation.status.type in listOf(
+        val oldReservationStatus = reservation.status.type
+        val isReservationCancellable = oldReservationStatus in listOf(
             ReservationStatus.Type.InQueue,
             ReservationStatus.Type.FrontOfQueue,
             ReservationStatus.Type.Calling
@@ -173,6 +171,15 @@ class ClientAccessService(
                     .name(event.name)
                     .data(event.toData())
             )
+        }
+
+        val isOldReservationStillInQueue = oldReservationStatus in listOf(
+            ReservationStatus.Type.InQueue,
+            ReservationStatus.Type.FrontOfQueue
+        )
+
+        if (isOldReservationStillInQueue) {
+            commonAccessService.moveQueueUp()
         }
 
         return cancelledReservation

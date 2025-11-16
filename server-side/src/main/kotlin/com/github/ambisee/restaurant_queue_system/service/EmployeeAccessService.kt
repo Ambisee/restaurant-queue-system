@@ -15,6 +15,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter
 class EmployeeAccessService(
     private val logger: RestaurantQueueSystemApplicationLogger,
     private val tableArrangementService: TableArrangementService,
+    private val commonAccessService: CommonAccessService,
     private val eventEmitterRepository: EventEmitterRepository,
     private val reservationRepository: ReservationRepository,
     private val tableRepository: TableRepository,
@@ -120,33 +121,8 @@ class EmployeeAccessService(
             reservationRepository.save(newReservation)
         }
 
-        emitReservationChangeEvent(newReservation, ReservationEvent.Called(newReservation))
-
-        val queue = reservationRepository.getQueue()
-        if (queue.isEmpty()) {
-            return newReservation
-        }
-
-        queue.first()
-            .let {
-                val positionChangeEvent = ReservationEvent.PositionChange(it, 0)
-                emitReservationChangeEvent(it, positionChangeEvent)
-
-                val nextInQueueReservation = reservationRepository.save<Reservation>(
-                    it.copy(
-                        status = it.status.copy(type = ReservationStatus.Type.FrontOfQueue)
-                    )
-                )
-
-                val frontOfQueueEvent = ReservationEvent.FrontOfQueue(reservation = nextInQueueReservation)
-                emitReservationChangeEvent(it, frontOfQueueEvent)
-            }
-
-        for (idx in 1 until queue.size) {
-            val queueReservation = queue[idx]
-            val event = ReservationEvent.PositionChange(queueReservation, idx)
-            emitReservationChangeEvent(queueReservation, event)
-        }
+        commonAccessService.emitReservationChangeEvent(newReservation, ReservationEvent.Called(newReservation))
+        commonAccessService.moveQueueUp()
 
         return newReservation
     }
@@ -257,25 +233,6 @@ class EmployeeAccessService(
 
         val newTable = table.copy(status = Table.Status.valueOf(inputData.status))
         return tableRepository.save<Table>(newTable)
-    }
-
-    private fun emitReservationChangeEvent(
-        reservation: Reservation,
-        event: ReservationEvent
-    ): Boolean {
-        if (reservation.id == null) return false
-
-        val emitter = eventEmitterRepository.getEventEmitter(reservation.id)
-        if (emitter == null) return false
-
-        eventEmitterRepository.emitEvent(
-            emitter,
-            SseEmitter.event()
-                .name(event.name)
-                .data(event.toData())
-        )
-
-        return true
     }
 
     private fun isTableFree(table: Table): Boolean {

@@ -77,6 +77,22 @@ class ClientAccessController(
             .body(eventEmitter)
     }
 
+    @DeleteMapping("/reservation")
+    fun cancelReservation(
+        @CookieValue("reservation-id") reservationId: Long
+    ): ResponseEntity<*> {
+        val inputData = ReservationInputData.Read(id = reservationId)
+        val deletedReservation = clientAccessService.cancelReservation(inputData)
+
+        return ResponseEntity.ok()
+            .headers { h ->
+                generateDeleteReservationCookie(deletedReservation).forEach {
+                    h.add(HttpHeaders.SET_COOKIE, it.toString())
+                }
+            }
+            .body(deletedReservation)
+    }
+
     private fun generateReservationCookie(reservation: Reservation): List<ResponseCookie> {
         val reservationInfoCookie = ResponseCookie.from("reservation-id")
             .value(reservation.id.toString())
@@ -90,6 +106,25 @@ class ClientAccessController(
             .value("true")
             .sameSite("Lax")
             .maxAge(Duration.ofDays(1L))
+            .path("/")
+            .build()
+
+        return listOf(reservationInfoCookie, reservationIdExistCookie)
+    }
+
+    private fun generateDeleteReservationCookie(reservation: Reservation): List<ResponseCookie> {
+        val reservationInfoCookie = ResponseCookie.from("reservation-id")
+            .value("")
+            .httpOnly(true)
+            .sameSite("Lax")
+            .maxAge(0L)
+            .path("/")
+            .build()
+
+        val reservationIdExistCookie = ResponseCookie.from("reservation-exists")
+            .value("false")
+            .sameSite("Lax")
+            .maxAge(0)
             .path("/")
             .build()
 
