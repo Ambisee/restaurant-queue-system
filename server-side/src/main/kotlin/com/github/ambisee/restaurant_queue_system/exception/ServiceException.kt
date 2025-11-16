@@ -14,6 +14,9 @@ sealed class ServiceException(message: String) : RuntimeException(message) {
     class ReservationInactiveException(id: Long?) :
         ServiceException("Reservation with id: $id is not in the expected status or is inactive")
 
+    class InsufficientSeatsException(requiredSeatCount: Int, tableSeatCount: Int) :
+        ServiceException("Table should have at least $requiredSeatCount seats, but it only has $tableSeatCount.")
+
     class ReservationNotCalledException(id: Long?) :
         ServiceException("Reservation with id: $id has not been called yet")
 

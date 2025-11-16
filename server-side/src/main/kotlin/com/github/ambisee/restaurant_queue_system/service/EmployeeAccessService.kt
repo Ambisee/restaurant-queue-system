@@ -100,6 +100,11 @@ class EmployeeAccessService(
             throw ServiceException.NoTableFoundException(inputData.tableId)
         } else if (!isTableFree(table)) {
             throw ServiceException.TableUnavailableException(inputData.tableId)
+        } else if (table.numberOfSeats < reservation.numberOfPeople) {
+            throw ServiceException.InsufficientSeatsException(
+                requiredSeatCount = reservation.numberOfPeople,
+                tableSeatCount = table.numberOfSeats
+            )
         }
 
         val newTable = table.copy(status = Table.Status.AwaitCalled)
