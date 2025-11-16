@@ -91,15 +91,32 @@ export function useReservationDetailVM() {
             };
           }
 
-          return {
-            ...current,
-            status: { type: EVENT_TYPE_FRONT_OF_QUEUE },
-            position: data.position,
-          };
+          const newValue = { ...current };
+          newValue.position = data.position;
+          newValue.status.type = EVENT_TYPE_FRONT_OF_QUEUE;
+
+          return newValue;
         });
       });
       eventSource.addEventListener(EVENT_TYPE_CALLED, (ev) => {
-        // TODO: Notify the application to update the UI.
+        const data = JSON.parse(ev.data);
+        Logger.debug(TAG, `EventType: ${EVENT_TYPE_CALLED}, Data: ${ev.data}`);
+
+        setReservation((current) => {
+          if (current === null) {
+            // TODO: Verify that the incoming data format is as expected
+            return {
+              ...data.reservation,
+              position: data.position,
+            };
+          }
+
+          const newValue = { ...current };
+          newValue.status.type = EVENT_TYPE_CALLED;
+          newValue.position = data.position;
+
+          return newValue;
+        });
       });
       eventSource.addEventListener(EVENT_TYPE_CANCELLED, (ev) => {
         // TODO: Notify the application to update the UI.
@@ -150,6 +167,10 @@ export function useReservationDetailVM() {
   };
 
   return {
+    EVENT_TYPE_FRONT_OF_QUEUE,
+    EVENT_TYPE_POSITION_CHANGE,
+    EVENT_TYPE_CALLED,
+
     setupSseListenerQuery,
     requestNotificationPermissionMutation,
     setupSseListenerStatus,

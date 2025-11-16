@@ -256,12 +256,23 @@ function Header() {
     return <Spinner />;
   }
 
-  if (reservation?.status.type === 'FrontOfQueue') {
+  if (reservation?.status.type === vm.EVENT_TYPE_FRONT_OF_QUEUE) {
     return (
       <>
         <h2 className="text-center">Next In Line</h2>
         <span className="text-sm text-muted-foreground whitespace-break-spaces text-center">
           Please wait for a staff to call your reservation.
+        </span>
+      </>
+    );
+  }
+
+  if (reservation?.status.type === vm.EVENT_TYPE_CALLED) {
+    return (
+      <>
+        <h2 className="text-center">Calling...</h2>
+        <span className="text-sm text-muted-foreground whitespace-break-spaces text-center">
+          Please approach our staff to be guided to your table.
         </span>
       </>
     );
