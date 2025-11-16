@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { apiClient } from '@/lib/api-client';
 import { useAppState } from '@/lib/app-state';
 import { Logger } from '@/lib/logging';
+import { FEATURE_FLAG_WEB_NOTIFICATIONS } from '@/lib/feature-flag';
 
 export const SETUP_SSE_LISTENER_QKEY = ['setup-sse-listener'];
 export const REQUEST_NOTIFICATION_PERMISSION_MKEY = ['request-notification'];
@@ -132,6 +133,11 @@ export function useReservationDetailVM() {
     mutationFn: async () => {
       const TAG = 'requestNotificationPermission';
 
+      if (!FEATURE_FLAG_WEB_NOTIFICATIONS) {
+        Logger.debug(TAG, 'Notifications are disabled');
+        throw new NotificationErrors.DisabledException();
+      }
+
       if (!('Notification' in window)) {
         Logger.debug(TAG, 'Notification is not supported');
         throw new NotificationErrors.NotSupportedException();
@@ -196,8 +202,15 @@ class NoResultException extends Error {
   }
 }
 
+class DisabledException extends Error {
+  constructor() {
+    super('Notifications are disabled.');
+  }
+}
+
 export const NotificationErrors = {
   NotSupportedException,
   NoResultException,
   AlreadyGrantedException,
+  DisabledException,
 };

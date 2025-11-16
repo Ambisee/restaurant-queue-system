@@ -44,6 +44,7 @@ import { BadResponseError, apiClient } from '@/lib/api-client';
 import { useAppState } from '@/lib/app-state';
 import { Logger } from '@/lib/logging';
 import { removeCookie } from '@/lib/utils';
+import { FEATURE_FLAG_WEB_NOTIFICATIONS } from '@/lib/feature-flag';
 
 const TAG = 'ReservationDetail';
 
@@ -101,6 +102,9 @@ function ReservationDetail() {
     Logger.debug(TAG, 'Initial request for notification permissions...');
     if (!('Notification' in window)) {
       Logger.debug(TAG, 'Notifications not supported by browser.');
+      return;
+    } else if (!FEATURE_FLAG_WEB_NOTIFICATIONS) {
+      Logger.debug(TAG, 'Notifications are disabled.');
       return;
     }
 
@@ -162,7 +166,7 @@ function Toolbar(props: { className?: string }) {
       <div
         className={twMerge('w-full flex justify-end gap-2', props.className)}
       >
-        <NotificationBadge />
+        {FEATURE_FLAG_WEB_NOTIFICATIONS && <NotificationBadge />}
         <DropdownMenuTrigger asChild>
           <Button variant="outline" size="icon-sm">
             <MoreVerticalIcon />

@@ -1,0 +1,2 @@
+export const FEATURE_FLAG_WEB_NOTIFICATIONS =
+  import.meta.env.VITE_FEATURE_FLAG_WEB_NOTIFICATIONS ?? false;
