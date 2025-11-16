@@ -50,14 +50,14 @@ class ClientAccessController(
         }
 
         return ResponseEntity.ok()
-            .apply {
+            .headers { h ->
                 if (cookieId == null) {
-                    headers { h ->
-                        val cookies = generateReservationCookie(reservation)
-                        for (cookie in cookies) {
-                            h.add(HttpHeaders.SET_COOKIE, cookie.toString())
-                        }
-                    }
+                    return@headers
+                }
+
+                val cookies = generateReservationCookie(reservation)
+                for (cookie in cookies) {
+                    h.add(HttpHeaders.SET_COOKIE, cookie.toString())
                 }
             }
             .body(reservation)
